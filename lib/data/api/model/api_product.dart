@@ -6,11 +6,11 @@ class ApiProduct {
   final String category;
   final String image;
 
-  ApiProduct.fromApi(Map<String, dynamic> map) :
-    id = map['results']['id'],
-    title = map['results']['title'],
-    price = map['results']['price'],
-    description = map['results']['description'],
-    category = map['results']['category'],
-    image = map['results']['image'];
+  ApiProduct.fromApi(Map<String, dynamic> map)
+    : id = map['id'],
+      title = map['title'],
+      price = map['price'],
+      description = map['description'],
+      category = map['category'],
+      image = map['image'];
 }

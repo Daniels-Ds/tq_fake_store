@@ -8,9 +8,9 @@ class ApiUtil {
 
   ApiUtil(this._storeService);
 
-  Future<Product> getProduct({required int id}) async {
-    final body = GetProductBody(id: id);
-    final result = await _storeService.getProduct(body);
-    return ProductMapper.fromApi(result);
+  Future<List<Product>> getProducts() async {
+    final body = GetProductBody();
+    final result = await _storeService.getProducts(body);
+    return ProductMapper.listFromApi(result);
   }
 }

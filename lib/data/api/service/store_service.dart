@@ -7,8 +7,10 @@ class StoreService {
 
   final Dio _dio = Dio(BaseOptions(baseUrl: _BASE_URL));
 
-  Future<ApiProduct> getProduct(GetProductBody body) async {
-    final response = await _dio.get('/json', queryParameters: body.toApi());
-    return ApiProduct.fromApi(response.data);
+  Future<List<ApiProduct>> getProducts(GetProductBody body) async {
+    final response = await _dio.get('/');
+    final data = response.data as List;
+
+    return data.map((item) => ApiProduct.fromApi(item as Map<String, dynamic>)).toList();
   }
 }

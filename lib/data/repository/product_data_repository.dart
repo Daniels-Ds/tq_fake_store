@@ -9,7 +9,7 @@ class ProductDataRepository extends ProductRepository {
   ProductDataRepository(this._apiUtil);
 
   @override
-  Future<Product> getProduct({required int id}) {
-    return _apiUtil.getProduct(id: id);
+  Future<List<Product>> getProducts() {
+    return _apiUtil.getProducts();
   }
 }

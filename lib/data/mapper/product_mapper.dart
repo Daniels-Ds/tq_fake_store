@@ -12,4 +12,8 @@ class ProductMapper {
       image: product.image,
     );
   }
+
+  static List<Product> listFromApi(List<ApiProduct> products) {
+    return products.map(fromApi).toList();
+  }
 }
