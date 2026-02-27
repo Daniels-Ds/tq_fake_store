@@ -15,18 +15,6 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final state = context.read<HomeState>();
-      state.getProduct();
-      state.scrollController.addListener(() {
-        state.onScroll();
-      });
-    });
-  }
-
-  @override
   void dispose() {
     final state = context.read<HomeState>();
     state.removeListener(state.onScroll);
