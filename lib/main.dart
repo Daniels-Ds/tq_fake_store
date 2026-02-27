@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tq_fake_store/core/dependencies/home_module.dart';
+import 'package:tq_fake_store/core/theme/app_theme.dart';
 import 'package:tq_fake_store/domain/state/home_state.dart';
-import 'package:tq_fake_store/presentation/home.dart';
+import 'package:tq_fake_store/presentation/splash_screen.dart';
 
 void main() {
   runApp(
@@ -23,8 +24,9 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      theme: AppTheme.lightTheme,
       debugShowCheckedModeBanner: false,
-      home: Scaffold(body: const Home()),
+      home: Scaffold(body: SplashScreenAnimation()),
     );
   }
 }

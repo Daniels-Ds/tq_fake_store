@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:tq_fake_store/domain/model/product.dart';
+import 'package:tq_fake_store/core/theme/app_color.dart';
 import 'package:tq_fake_store/domain/state/home_state.dart';
+import 'package:google_nav_bar/google_nav_bar.dart';
+import 'package:tq_fake_store/presentation/onboarding_screen.dart';
+import 'package:tq_fake_store/presentation/shop_screens.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -11,110 +14,92 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<HomeState>().getProduct();
+      final state = context.read<HomeState>();
+      state.getProduct();
+      state.scrollController.addListener(() {
+        state.onScroll();
+      });
     });
+  }
+
+  @override
+  void dispose() {
+    final state = context.read<HomeState>();
+    state.removeListener(state.onScroll);
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<HomeState>();
-    if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
     final products = state.products;
 
-    if (products == null) {
+    List screens = [
+      OnboardingScreen(),
+      ShopScreen(state: state, products: products),
+    ];
+
+    if (state.isLoading && (products == null || products.isEmpty)) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (products == null || products.isEmpty) {
       return const Center(child: Text('Продукты не найдены'));
     }
-    return SafeArea(
-      child: ListView.builder(
-        itemCount: state.products!.length,
-        itemBuilder: (BuildContext context, int index) {
-          return Card(
-            child: Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: Row(
-                children: [
-                  Image.network(products[index].image, width: 100, height: 100),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _ProductTitle(product: products[index]),
-                        SizedBox(height: 5),
-                        _ProductDescription(product: products[index]),
-                        SizedBox(height: 10),
-                        _ProductCategory(product: products[index]),
-                        _ProductPrice(product: products[index]),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+    return Scaffold(
+      body: Stack(
+        alignment: AlignmentDirectional.bottomCenter,
+        children: [
+          SafeArea(child: screens.elementAt(state.selectedIndex)),
+          _NavBar(),
+        ],
       ),
     );
   }
 }
 
-class _ProductPrice extends StatelessWidget {
-  const _ProductPrice({super.key, required this.product});
-
-  final Product? product;
+class _NavBar extends StatefulWidget {
+  const _NavBar();
 
   @override
-  Widget build(BuildContext context) {
-    return Text('${product!.price} \$', style: TextStyle(fontSize: 20));
-  }
+  State<_NavBar> createState() => _NavBarState();
 }
 
-class _ProductCategory extends StatelessWidget {
-  const _ProductCategory({super.key, required this.product});
-
-  final Product? product;
-
+class _NavBarState extends State<_NavBar> {
   @override
   Widget build(BuildContext context) {
-    return Text(
-      'category: ${product!.category}',
-      style: TextStyle(fontSize: 16),
-    );
-  }
-}
-
-class _ProductDescription extends StatelessWidget {
-  const _ProductDescription({super.key, required this.product});
-
-  final Product? product;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      product!.description,
-      softWrap: true,
-      style: TextStyle(fontSize: 16),
-      maxLines: 2,
-    );
-  }
-}
-
-class _ProductTitle extends StatelessWidget {
-  const _ProductTitle({super.key, required this.product});
-
-  final Product? product;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      product!.title,
-      softWrap: true,
-      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+    final state = context.watch<HomeState>();
+    return Padding(
+      padding: const EdgeInsets.only(left: 40, right: 40, bottom: 20),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColor.foregroundColor,
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: GNav(
+            padding: EdgeInsetsGeometry.symmetric(vertical: 10, horizontal: 10),
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            color: AppColor.backgroundColor,
+            activeColor: AppColor.foregroundColor,
+            tabBackgroundColor: AppColor.buttonBackgroundColor,
+            gap: 10,
+            tabs: [
+              GButton(icon: Icons.home, text: 'Home'),
+              GButton(icon: Icons.shopify_outlined, text: 'Shop'),
+            ],
+            selectedIndex: state.selectedIndex,
+            onTabChange: (index) {
+              state.TabNavBar(index);
+            },
+          ),
+        ),
+      ),
     );
   }
 }
