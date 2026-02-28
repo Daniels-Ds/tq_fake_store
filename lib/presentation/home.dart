@@ -36,22 +36,20 @@ class _HomeState extends State<Home> {
     final state = context.watch<HomeState>();
     final products = state.products;
     List screens = [CartScreen(), ShopScreen(state: state, products: products)];
-    if (state.isLoading && (products == null || products.isEmpty)) {
+    if (state.isLoading && (products.isEmpty)) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (products == null || products.isEmpty) {
+    if (products.isEmpty) {
       return const Center(child: Text('Продукты не найдены'));
     }
     return Scaffold(
-      body: state.onboardingCompleted
-          ? OnboardingScreen()
-          : Stack(
-              alignment: AlignmentDirectional.bottomCenter,
-              children: [
-                SafeArea(child: screens.elementAt(state.selectedIndex)),
-                _NavBar(),
-              ],
-            ),
+      body: Stack(
+        alignment: AlignmentDirectional.bottomCenter,
+        children: [
+          SafeArea(child: screens.elementAt(state.selectedIndex)),
+          _NavBar(),
+        ],
+      ),
     );
   }
 }

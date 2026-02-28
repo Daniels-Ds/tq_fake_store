@@ -27,9 +27,9 @@ class _ShopScreenState extends State<ShopScreen> {
     return ListView.builder(
       padding: EdgeInsets.symmetric(horizontal: 16),
       controller: widget.state.scrollController,
-      itemCount: widget.state.products!.length + 1,
+      itemCount: widget.state.products.length + 1,
       itemBuilder: (BuildContext context, int index) {
-        if (index < widget.state.products!.length) {
+        if (index < widget.state.products.length) {
           return _ProductCard(products: widget.products, index: index);
         } else {
           if (!widget.state.hasMore) {
