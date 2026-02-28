@@ -3,6 +3,7 @@ import 'package:tq_fake_store/core/theme/app_color.dart';
 
 class AppTheme {
   static final ThemeData lightTheme = ThemeData(
+    appBarTheme: AppBarTheme(backgroundColor: Colors.transparent),
     scaffoldBackgroundColor: AppColor.backgroundColor,
     brightness: Brightness.light,
     cardTheme: CardThemeData(color: AppColor.backgroundColor, elevation: 0.5),

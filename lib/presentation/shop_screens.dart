@@ -3,23 +3,36 @@ import 'package:tq_fake_store/core/theme/app_color.dart';
 import 'package:tq_fake_store/domain/model/product.dart';
 import 'package:tq_fake_store/domain/state/home_state.dart';
 
-class ShopScreen extends StatelessWidget {
+class ShopScreen extends StatefulWidget {
   const ShopScreen({super.key, required this.state, required this.products});
 
   final HomeState state;
   final List<Product>? products;
 
   @override
+  State<ShopScreen> createState() => _ShopScreenState();
+}
+
+class _ShopScreenState extends State<ShopScreen> {
+  @override
+  void initState() {
+    widget.state.scrollController.addListener(() {
+      widget.state.onScroll();
+    });
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ListView.builder(
       padding: EdgeInsets.symmetric(horizontal: 16),
-      controller: state.scrollController,
-      itemCount: state.products!.length + 1,
+      controller: widget.state.scrollController,
+      itemCount: widget.state.products!.length + 1,
       itemBuilder: (BuildContext context, int index) {
-        if (index < state.products!.length) {
-          return _ProductCard(products: products, index: index);
+        if (index < widget.state.products!.length) {
+          return _ProductCard(products: widget.products, index: index);
         } else {
-          if (!state.hasMore) {
+          if (!widget.state.hasMore) {
             return const Padding(
               padding: EdgeInsets.only(bottom: 70, top: 10),
               child: Center(child: Text('Товаров больше нет')),

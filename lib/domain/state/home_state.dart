@@ -10,6 +10,8 @@ class HomeState with ChangeNotifier {
 
   final scrollController = ScrollController();
 
+  bool onboardingCompleted = true;
+
   final List<Product> _products = [];
   final List<Product> _allProducts = [];
   int _currentPage = 0;
@@ -19,7 +21,7 @@ class HomeState with ChangeNotifier {
   bool _isLoading = false;
   int _selectedIndex = 0;
 
-  List<Product>? get products => _products;
+  List<Product> get products => _products;
   bool get isLoading => _isLoading;
   int get selectedIndex => _selectedIndex;
 
@@ -41,8 +43,13 @@ class HomeState with ChangeNotifier {
     }
   }
 
-  void TabNavBar(index) {
+  void tabNavBar(index) {
     _selectedIndex = index;
+    notifyListeners();
+  }
+
+  void setOnboardingCompleted() {
+    onboardingCompleted = false;
     notifyListeners();
   }
 
@@ -54,7 +61,6 @@ class HomeState with ChangeNotifier {
       _products.addAll(nextProduct);
       _currentPage++;
       hasMore = nextProduct.length == limit;
-      print('Page: $_currentPage, ${nextProduct.length}');
     } else {
       hasMore = false;
     }

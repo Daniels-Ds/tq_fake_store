@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:localstorage/localstorage.dart';
 import 'package:provider/provider.dart';
 import 'package:tq_fake_store/core/dependencies/home_module.dart';
 import 'package:tq_fake_store/core/theme/app_theme.dart';
 import 'package:tq_fake_store/domain/state/home_state.dart';
-import 'package:tq_fake_store/presentation/splash_screen.dart';
+import 'package:tq_fake_store/presentation/splash/splash_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initLocalStorage();
+
   runApp(
     MultiProvider(
       providers: [
