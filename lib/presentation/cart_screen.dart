@@ -2,31 +2,75 @@ import 'package:flutter/material.dart';
 import 'package:tq_fake_store/domain/model/product.dart';
 import 'package:tq_fake_store/domain/state/home_state.dart';
 
-class CartScreen extends StatelessWidget {
+class CartScreen extends StatefulWidget {
   final HomeState state;
   const CartScreen({super.key, required this.state});
+
+  @override
+  State<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen> {
+  final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        child: ListView.builder(
+        child: AnimatedList(
+          key: _listKey,
           padding: const EdgeInsets.only(bottom: 100, top: 10),
-          itemCount: state.cartProducts.length,
-          itemBuilder: (BuildContext context, int index) {
-            return _CartCard(index: index, state: state);
-          },
+          initialItemCount: widget.state.cartProducts.length,
+          itemBuilder:
+              (BuildContext context, int index, Animation<double> animation) {
+                if (index >= widget.state.cartProducts.length) {
+                  return const SizedBox.shrink();
+                }
+                return SlideTransition(
+                  position: animation.drive(
+                    Tween(begin: Offset(1, 0), end: Offset.zero),
+                  ),
+                  child: _CartCard(
+                    product: widget.state.cartProducts[index],
+                    state: widget.state,
+                    onRemove: () => removeProduct(index),
+                  ),
+                );
+              },
         ),
       ),
+    );
+  }
+
+  void removeProduct(int index) {
+    final removedItem = widget.state.cartProducts[index];
+    widget.state.deleteCartProduct(index);
+
+    _listKey.currentState?.removeItem(
+      index,
+      (context, animation) => SlideTransition(
+        position: animation.drive(Tween(begin: Offset(1, 0), end: Offset.zero)),
+        child: _CartCard(
+          product: removedItem,
+          state: widget.state,
+          onRemove: () {},
+        ),
+      ),
+      duration: Duration(milliseconds: 300),
     );
   }
 }
 
 class _CartCard extends StatelessWidget {
-  final int index;
+  final Product product;
   final HomeState state;
-  const _CartCard({required this.index, required this.state});
+  final VoidCallback onRemove;
+  const _CartCard({
+    required this.product,
+    required this.state,
+    required this.onRemove,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,30 +79,22 @@ class _CartCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
         child: Row(
           children: [
-            Image.network(
-              state.cartProducts[index].image,
-              width: 100,
-              height: 100,
-            ),
+            Image.network(product.image, width: 100, height: 100),
             SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _ProductTitle(product: state.cartProducts[index]),
+                  _ProductTitle(product: product),
                   SizedBox(height: 5),
-                  _ProductDescription(product: state.cartProducts[index]),
+                  _ProductDescription(product: product),
                   SizedBox(height: 10),
-                  _ProductCategory(product: state.cartProducts[index]),
+                  _ProductCategory(product: product),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      IconButton(
-                        onPressed: () =>
-                            state.deleteCartProduct(state.cartProducts[index]),
-                        icon: Icon(Icons.delete),
-                      ),
-                      _ProductPrice(product: state.cartProducts[index]),
+                      IconButton(onPressed: onRemove, icon: Icon(Icons.delete)),
+                      _ProductPrice(product: product),
                     ],
                   ),
                 ],
@@ -68,7 +104,6 @@ class _CartCard extends StatelessWidget {
         ),
       ),
     );
-    // return ListTile(title: Text(cartProducts?[index].description ?? 'null'));
   }
 }
 

@@ -12,6 +12,8 @@ class HomeState with ChangeNotifier {
   }) : _prefs = prefs,
        _productRepository = productRepository;
 
+  final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
+
   final SharedPreferences _prefs;
 
   final ProductRepository _productRepository;
@@ -30,6 +32,7 @@ class HomeState with ChangeNotifier {
   bool _isLoading = false;
   int _selectedIndex = 0;
 
+  GlobalKey get listKey => _listKey;
   List<Product> get cartProducts => _cartProducts;
   List<Product> get products => _products;
   bool get isLoading => _isLoading;
@@ -68,8 +71,8 @@ class HomeState with ChangeNotifier {
     }
   }
 
-  Future<void> deleteCartProduct(Product product) async {
-    cartProducts.remove(product);
+  Future<void> deleteCartProduct(int index) async {
+    cartProducts.removeAt(index);
     await _saveCart();
     notifyListeners();
   }
