@@ -4,9 +4,9 @@ import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:tq_fake_store/core/theme/app_color.dart';
 import 'package:tq_fake_store/domain/state/home_state.dart';
 import 'package:tq_fake_store/presentation/home.dart';
-import 'package:tq_fake_store/presentation/onboarding_screens.dart/first_page.dart';
-import 'package:tq_fake_store/presentation/onboarding_screens.dart/second_page.dart';
-import 'package:tq_fake_store/presentation/onboarding_screens.dart/third_page.dart';
+import 'package:tq_fake_store/presentation/onboarding/onboarding_pages.dart/first_page.dart';
+import 'package:tq_fake_store/presentation/onboarding/onboarding_pages.dart/second_page.dart';
+import 'package:tq_fake_store/presentation/onboarding/onboarding_pages.dart/third_page.dart';
 
 class OnboardingScreen extends StatelessWidget {
   final _controller = PageController();

@@ -13,23 +13,6 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  HomeState? _homeState;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _homeState = context.read<HomeState>();
-  }
-
-  @override
-  void dispose() {
-    final state = _homeState;
-    if (state != null) {
-      state.removeListener(state.onScroll);
-    }
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = context.watch<HomeState>();
@@ -39,12 +22,6 @@ class _HomeState extends State<Home> {
       CartScreen(state: state),
       ShopScreen(state: state, products: products, controller: controller),
     ];
-    if (state.isLoading && (products.isEmpty)) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (products.isEmpty) {
-      return const Center(child: Text('Продукты не найдены'));
-    }
     return Scaffold(
       body: SafeArea(
         bottom: false,

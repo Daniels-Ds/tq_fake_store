@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tq_fake_store/domain/model/product.dart';
 import 'package:tq_fake_store/domain/repository/product_repository.dart';
@@ -18,8 +19,6 @@ class HomeState with ChangeNotifier {
 
   final ProductRepository _productRepository;
 
-  final scrollController = ScrollController();
-
   late bool onboardingCompleted;
 
   final List<Product> _products = [];
@@ -32,11 +31,14 @@ class HomeState with ChangeNotifier {
   bool _isLoading = false;
   int _selectedIndex = 0;
 
+  String? _errorMessage;
+
   GlobalKey get listKey => _listKey;
   List<Product> get cartProducts => _cartProducts;
   List<Product> get products => _products;
   bool get isLoading => _isLoading;
   int get selectedIndex => _selectedIndex;
+  String? get errorMessage => _errorMessage;
 
   Future<void> init() async {
     onboardingCompleted = _prefs.getBool('onboardingCompleted') ?? true;
@@ -46,17 +48,19 @@ class HomeState with ChangeNotifier {
   }
 
   Future<void> getProduct() async {
-    if (_isLoading || !hasMore) return;
-    _isLoading = true;
-    notifyListeners();
-
     try {
+      if (_isLoading || !hasMore) return;
+      _isLoading = true;
+      notifyListeners();
+
       if (_allProducts.isEmpty) {
         final data = await _productRepository.getProducts();
         _allProducts.addAll(data);
       }
       await Future.delayed(const Duration(seconds: 1));
       _nextLoad();
+    } catch (e) {
+      _errorMessage = e.toString();
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -64,16 +68,29 @@ class HomeState with ChangeNotifier {
   }
 
   Future<void> setCartProduct(Product product) async {
-    if (!cartProducts.contains(product)) {
-      cartProducts.add(product);
-      await _saveCart();
-      notifyListeners();
-    }
+    _allProducts.clear();
+    _errorMessage = null;
+    notifyListeners();
+
+    await getProduct();
+    notifyListeners();
   }
 
   Future<void> deleteCartProduct(int index) async {
     cartProducts.removeAt(index);
     await _saveCart();
+    notifyListeners();
+  }
+
+  Future<void> refreshData() async {
+    _products.clear();
+    _allProducts.clear();
+    _currentPage = 0;
+    hasMore = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    await getProduct();
     notifyListeners();
   }
 
@@ -112,13 +129,6 @@ class HomeState with ChangeNotifier {
       hasMore = nextProduct.length == limit;
     } else {
       hasMore = false;
-    }
-  }
-
-  void onScroll() {
-    if (_isLoading || !hasMore) return;
-    if (scrollController.position.extentAfter < 200) {
-      getProduct();
     }
   }
 }

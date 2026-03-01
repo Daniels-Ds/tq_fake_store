@@ -79,7 +79,17 @@ class _CartCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
         child: Row(
           children: [
-            Image.network(product.image, width: 100, height: 100),
+            Image.network(
+              product.image,
+              width: 100,
+              height: 100,
+              errorBuilder: (context, error, stackTrace) {
+                return SizedBox(
+                  width: 100,
+                  height: 100,
+                  child: Placeholder());
+              },
+            ),
             SizedBox(width: 10),
             Expanded(
               child: Column(

@@ -20,48 +20,78 @@ class ShopScreen extends StatefulWidget {
 }
 
 class _ShopScreenState extends State<ShopScreen> {
+  final scrollController = ScrollController();
   @override
   void initState() {
-    widget.state.scrollController.addListener(() {
-      widget.state.onScroll();
+    scrollController.addListener(() {
+      onScroll();
     });
     super.initState();
+  }
+
+  void onScroll() {
+    if (widget.state.isLoading || !widget.state.hasMore) return;
+    if (scrollController.position.extentAfter < 200) {
+      widget.state.getProduct();
+    }
+  }
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Consumer(
       builder: (context, state, child) {
-        return ListView.builder(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          controller: widget.state.scrollController,
-          itemCount: widget.state.products.length + 1,
-          itemBuilder: (BuildContext context, int index) {
-            if (index < widget.state.products.length) {
-              return _ProductCard(
-                controller: widget.controller,
-                products: widget.products,
-                index: index,
-                state: widget.state,
-              );
-            } else {
-              if (!widget.state.hasMore) {
-                return const Padding(
-                  padding: EdgeInsets.only(bottom: 100, top: 10),
-                  child: Center(child: Text('Товаров больше нет')),
+        return RefreshIndicator(
+          strokeWidth: 5,
+          color: AppColor.buttonBackgroundColor,
+          backgroundColor: AppColor.backgroundColor,
+          onRefresh: widget.state.refreshData,
+          child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            controller: scrollController,
+            itemCount: widget.state.products.length + 1,
+            itemBuilder: (context, index) {
+              if (widget.state.errorMessage != null) {
+                return Center(child: Text(widget.state.errorMessage!));
+              }
+
+              if (widget.state.products.isEmpty) {
+                return widget.state.isLoading
+                    ? const SizedBox.shrink()
+                    : const Center(child: Text('Товары не найдены'));
+              }
+
+              if (index < widget.state.products.length) {
+                return _ProductCard(
+                  controller: widget.controller,
+                  products: widget.products,
+                  index: index,
+                  state: widget.state,
                 );
               } else {
-                return const Padding(
-                  padding: EdgeInsets.only(bottom: 90, top: 10),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: AppColor.buttonBackgroundColor,
-                    ),
-                  ),
-                );
+                return widget.state.hasMore
+                    ? const Padding(
+                        padding: EdgeInsets.only(bottom: 90, top: 10),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            strokeWidth: 5,
+                            color: AppColor.buttonBackgroundColor,
+                          ),
+                        ),
+                      )
+                    : const Padding(
+                        padding: EdgeInsets.only(bottom: 100, top: 10),
+                        child: Center(child: Text('Товаров больше нет')),
+                      );
               }
-            }
-          },
+            },
+          ),
         );
       },
     );
@@ -90,7 +120,18 @@ class _ProductCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Image.network(products![index].image, width: 100, height: 100),
+                Image.network(
+                  products![index].image,
+                  width: 100,
+                  height: 100,
+                  errorBuilder: (context, error, stackTrace) {
+                    return SizedBox(
+                      width: 100,
+                      height: 100,
+                      child: Placeholder(),
+                    );
+                  },
+                ),
                 SizedBox(width: 10),
                 Expanded(
                   child: Column(

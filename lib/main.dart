@@ -8,8 +8,8 @@ import 'package:tq_fake_store/presentation/splash/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
   final prefs = await SharedPreferences.getInstance();
+
   runApp(
     MultiProvider(
       providers: [

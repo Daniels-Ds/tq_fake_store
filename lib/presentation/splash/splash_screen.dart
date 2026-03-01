@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:tq_fake_store/core/theme/app_color.dart';
 import 'package:tq_fake_store/domain/state/home_state.dart';
 import 'package:tq_fake_store/presentation/home.dart';
-import 'package:tq_fake_store/presentation/splash/onboarding_screen.dart';
+import 'package:tq_fake_store/presentation/onboarding/onboarding_screen.dart';
 
 class SplashScreenAnimation extends StatefulWidget {
   const SplashScreenAnimation({super.key});
