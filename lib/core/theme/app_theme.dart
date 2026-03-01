@@ -11,12 +11,17 @@ class AppTheme {
       style: ButtonStyle(
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius: BorderRadiusGeometry.circular(10),
+            borderRadius: BorderRadiusGeometry.circular(30),
           ),
         ),
         backgroundColor: WidgetStatePropertyAll(AppColor.buttonBackgroundColor),
         foregroundColor: WidgetStatePropertyAll(AppColor.foregroundColor),
       ),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: AppColor.buttonBackgroundColor,
+      foregroundColor: AppColor.foregroundColor,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     ),
   );
 }

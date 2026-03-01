@@ -24,7 +24,7 @@ class ThirdPageOnboarding extends StatelessWidget {
           Lottie.asset('assets/cart_third_page.json'),
           ElevatedButton(
             onPressed: () {
-              homeState.setOnboardingCompleted();
+              homeState.setOnboardingCompleted(false);
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(builder: (_) => const Home()),

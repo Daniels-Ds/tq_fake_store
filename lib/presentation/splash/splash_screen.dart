@@ -18,6 +18,7 @@ class _SplashScreenAnimationState extends State<SplashScreenAnimation> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final homeState = Provider.of<HomeState>(context, listen: false);
+      await homeState.init();
       await homeState.getProduct();
 
       if (!mounted) return;

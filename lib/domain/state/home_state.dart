@@ -1,19 +1,28 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tq_fake_store/domain/model/product.dart';
 import 'package:tq_fake_store/domain/repository/product_repository.dart';
 
 class HomeState with ChangeNotifier {
-  HomeState({required ProductRepository productRepository})
-    : _productRepository = productRepository;
+  HomeState({
+    required ProductRepository productRepository,
+    required SharedPreferences prefs,
+  }) : _prefs = prefs,
+       _productRepository = productRepository;
+
+  final SharedPreferences _prefs;
 
   final ProductRepository _productRepository;
 
   final scrollController = ScrollController();
 
-  bool onboardingCompleted = true;
+  late bool onboardingCompleted;
 
   final List<Product> _products = [];
   final List<Product> _allProducts = [];
+  List<Product> _cartProducts = [];
   int _currentPage = 0;
   static const int limit = 5;
 
@@ -21,9 +30,17 @@ class HomeState with ChangeNotifier {
   bool _isLoading = false;
   int _selectedIndex = 0;
 
+  List<Product> get cartProducts => _cartProducts;
   List<Product> get products => _products;
   bool get isLoading => _isLoading;
   int get selectedIndex => _selectedIndex;
+
+  Future<void> init() async {
+    onboardingCompleted = _prefs.getBool('onboardingCompleted') ?? true;
+    _cartProducts = await getCartProducts();
+
+    notifyListeners();
+  }
 
   Future<void> getProduct() async {
     if (_isLoading || !hasMore) return;
@@ -43,14 +60,43 @@ class HomeState with ChangeNotifier {
     }
   }
 
-  void tabNavBar(index) {
+  Future<void> setCartProduct(Product product) async {
+    if (!cartProducts.contains(product)) {
+      cartProducts.add(product);
+      await _saveCart();
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteCartProduct(Product product) async {
+    cartProducts.remove(product);
+    await _saveCart();
+    notifyListeners();
+  }
+
+  Future<void> _saveCart() async {
+    final jsonList = cartProducts.map((el) => jsonEncode(el.toJson())).toList();
+    await _prefs.setStringList('fakeStoreCart', jsonList);
+  }
+
+  void tabNavBar(int index) {
     _selectedIndex = index;
     notifyListeners();
   }
 
-  void setOnboardingCompleted() {
-    onboardingCompleted = false;
+  void setOnboardingCompleted(bool value) {
+    _prefs.setBool('onboardingCompleted', value);
+    onboardingCompleted = value;
     notifyListeners();
+  }
+
+  Future<List<Product>> getCartProducts() async {
+    final jsonListCart = _prefs.getStringList('fakeStoreCart') ?? [];
+
+    return jsonListCart.map((el) {
+      final map = jsonDecode(el);
+      return Product.fromJson(map);
+    }).toList();
   }
 
   void _nextLoad() {

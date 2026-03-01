@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:tq_fake_store/core/theme/app_color.dart';
 import 'package:tq_fake_store/domain/model/product.dart';
 import 'package:tq_fake_store/domain/state/home_state.dart';
 
 class ShopScreen extends StatefulWidget {
-  const ShopScreen({super.key, required this.state, required this.products});
-
+  const ShopScreen({
+    super.key,
+    required this.state,
+    required this.products,
+    required this.controller,
+  });
+  final PageController controller;
   final HomeState state;
   final List<Product>? products;
 
@@ -24,30 +30,39 @@ class _ShopScreenState extends State<ShopScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: 16),
-      controller: widget.state.scrollController,
-      itemCount: widget.state.products.length + 1,
-      itemBuilder: (BuildContext context, int index) {
-        if (index < widget.state.products.length) {
-          return _ProductCard(products: widget.products, index: index);
-        } else {
-          if (!widget.state.hasMore) {
-            return const Padding(
-              padding: EdgeInsets.only(bottom: 70, top: 10),
-              child: Center(child: Text('Товаров больше нет')),
-            );
-          } else {
-            return const Padding(
-              padding: EdgeInsets.only(bottom: 90, top: 10),
-              child: Center(
-                child: CircularProgressIndicator(
-                  color: AppColor.buttonBackgroundColor,
-                ),
-              ),
-            );
-          }
-        }
+    return Consumer(
+      builder: (context, state, child) {
+        return ListView.builder(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          controller: widget.state.scrollController,
+          itemCount: widget.state.products.length + 1,
+          itemBuilder: (BuildContext context, int index) {
+            if (index < widget.state.products.length) {
+              return _ProductCard(
+                controller: widget.controller,
+                products: widget.products,
+                index: index,
+                state: widget.state,
+              );
+            } else {
+              if (!widget.state.hasMore) {
+                return const Padding(
+                  padding: EdgeInsets.only(bottom: 100, top: 10),
+                  child: Center(child: Text('Товаров больше нет')),
+                );
+              } else {
+                return const Padding(
+                  padding: EdgeInsets.only(bottom: 90, top: 10),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      color: AppColor.buttonBackgroundColor,
+                    ),
+                  ),
+                );
+              }
+            }
+          },
+        );
       },
     );
   }
@@ -55,7 +70,14 @@ class _ShopScreenState extends State<ShopScreen> {
 
 class _ProductCard extends StatelessWidget {
   final int index;
-  const _ProductCard({required this.index, required this.products});
+  final HomeState state;
+  final PageController controller;
+  const _ProductCard({
+    required this.index,
+    required this.products,
+    required this.state,
+    required this.controller,
+  });
 
   final List<Product>? products;
 
@@ -83,15 +105,11 @@ class _ProductCard extends StatelessWidget {
                         children: [
                           _ProductPrice(product: products![index]),
                           Spacer(),
-                          ElevatedButton(
-                            onPressed: () {},
-                            child: Row(
-                              children: [
-                                Text('Add to cart'),
-                                SizedBox(width: 10),
-                                Icon(Icons.shopping_bag),
-                              ],
-                            ),
+                          _AddCartButton(
+                            controller: controller,
+                            state: state,
+                            products: products,
+                            index: index,
                           ),
                         ],
                       ),
@@ -102,6 +120,53 @@ class _ProductCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AddCartButton extends StatelessWidget {
+  const _AddCartButton({
+    required this.state,
+    required this.products,
+    required this.index,
+    required this.controller,
+  });
+
+  final HomeState state;
+  final List<Product>? products;
+  final int index;
+  final PageController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final currentProduct = products![index];
+    final isInCart = state.cartProducts.contains(products![index]);
+
+    return ElevatedButton(
+      style: ButtonStyle(
+        backgroundColor: WidgetStatePropertyAll(
+          isInCart
+              ? AppColor.secondForegroundColor
+              : AppColor.buttonBackgroundColor,
+        ),
+      ),
+      onPressed: isInCart
+          ? () => {
+              state.tabNavBar(0),
+              controller.animateToPage(
+                0,
+                duration: const Duration(microseconds: 300),
+                curve: Curves.easeInOutBack,
+              ),
+            }
+          : () => state.setCartProduct(currentProduct),
+      child: Row(
+        children: [
+          Text(isInCart ? 'in cart' : 'Add to cart'),
+          SizedBox(width: 10),
+          Icon(isInCart ? Icons.shopping_basket : Icons.shopping_bag),
+        ],
       ),
     );
   }

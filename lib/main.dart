@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:localstorage/localstorage.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tq_fake_store/core/dependencies/home_module.dart';
 import 'package:tq_fake_store/core/theme/app_theme.dart';
 import 'package:tq_fake_store/domain/state/home_state.dart';
@@ -8,13 +8,13 @@ import 'package:tq_fake_store/presentation/splash/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initLocalStorage();
-
+  
+  final prefs = await SharedPreferences.getInstance();
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<HomeState>(
-          create: (_) => HomeModule.homeState(),
+          create: (_) => HomeModule.homeState(prefs),
         ),
       ],
       child: const MyApp(),

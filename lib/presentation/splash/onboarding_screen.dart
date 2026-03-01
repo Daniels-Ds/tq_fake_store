@@ -81,7 +81,7 @@ class _SkipButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ElevatedButton(
       onPressed: () {
-        state.setOnboardingCompleted();
+        state.setOnboardingCompleted(false);
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (_) => const Home()),
