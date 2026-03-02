@@ -1,7 +1,5 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tq_fake_store/domain/model/product.dart';
 import 'package:tq_fake_store/domain/repository/product_repository.dart';
@@ -68,9 +66,11 @@ class HomeState with ChangeNotifier {
   }
 
   Future<void> setCartProduct(Product product) async {
-    _allProducts.clear();
-    _errorMessage = null;
-    notifyListeners();
+    if (!cartProducts.contains(product)) {
+      cartProducts.add(product);
+      await _saveCart();
+      notifyListeners();
+    }
 
     await getProduct();
     notifyListeners();
